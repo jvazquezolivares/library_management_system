@@ -63,4 +63,5 @@ group :development, :test do
   gem "factory_bot_rails"
   gem "faker"
   gem "prop_check"
+  gem "pundit-matchers"
 end
