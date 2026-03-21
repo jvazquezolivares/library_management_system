@@ -24,7 +24,7 @@ require 'pundit/matchers'
 # directory. Alternatively, in the individual `*_spec.rb` files, manually
 # require only the support files necessary.
 #
-# Rails.root.glob('spec/support/**/*.rb').sort_by(&:to_s).each { |f| require f }
+Rails.root.glob('spec/support/**/*.rb').sort_by(&:to_s).each { |f| require f }
 
 # Ensures that the test database schema matches the current schema file.
 # If there are pending migrations it will invoke `db:test:prepare` to
@@ -72,4 +72,20 @@ RSpec.configure do |config|
   config.filter_rails_from_backtrace!
   # arbitrary gems may also be filtered via:
   # config.filter_gems_from_backtrace("gem name")
+end
+
+RSpec.shared_context "authenticated as member" do
+  let(:current_user) { create(:user, :member) }
+  let(:auth_headers) do
+    token, _payload = Warden::JWTAuth::UserEncoder.new.call(current_user, :user, nil)
+    { "Authorization" => "Bearer #{token}" }
+  end
+end
+
+RSpec.shared_context "authenticated as librarian" do
+  let(:current_user) { create(:user, :librarian) }
+  let(:auth_headers) do
+    token, _payload = Warden::JWTAuth::UserEncoder.new.call(current_user, :user, nil)
+    { "Authorization" => "Bearer #{token}" }
+  end
 end

@@ -17,8 +17,8 @@ module Api
         }, status: :ok
       end
 
-      def respond_to_on_destroy
-        render json: {}, status: :no_content
+      def respond_to_on_destroy(non_navigational_status: :no_content)
+        render json: {}, status: non_navigational_status
       end
     end
   end

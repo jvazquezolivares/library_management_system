@@ -51,7 +51,7 @@ module Api
         authorize @book
         @book.destroy!
         head :no_content
-      rescue ActiveRecord::DeleteRestrictionError => e
+      rescue ActiveRecord::DeleteRestrictionError, ActiveRecord::RecordNotDestroyed => e
         render json: { error: e.message }, status: :unprocessable_entity
       end
 
