@@ -34,7 +34,7 @@ class ReturnBookService
 
   def call
     # --- Guard: borrowing must exist --------------------------------------
-    borrowing = Borrowing.find_by(id: @borrowing_id)
+    borrowing = Borrowing.includes(:member, :book).find_by(id: @borrowing_id)
     return Result.new(false, "Borrowing not found", nil) unless borrowing
 
     # --- Guard: borrowing must still be active ----------------------------

@@ -144,6 +144,19 @@ All endpoints are prefixed with `/api/v1`. Protected endpoints require a JWT tok
 | GET    | `/api/v1/dashboards/member`   | Yes  | Member    | Member's active borrowings         |
 | GET    | `/api/v1/dashboards/librarian`| Yes  | Librarian | System-wide stats and overdue info |
 
+## N+1 Query Detection (Bullet)
+
+The [bullet](https://github.com/flyerhzm/bullet) gem is configured to catch N+1 queries automatically.
+
+| Environment | Behaviour |
+|-------------|-----------|
+| Development | Warnings logged to `log/bullet.log` and shown as a page footer |
+| Test        | Any N+1 query raises an exception, failing the spec immediately |
+
+Bullet is integrated into RSpec via `before`/`after` hooks in `spec/rails_helper.rb`, so every example is individually monitored.
+
+If Bullet flags a query, the fix is usually adding `.includes(:association)` to the relevant ActiveRecord query or scope.
+
 ## Architecture
 
 - **Backend**: Rails 8.1 API-only, Devise + devise-jwt (authentication), Pundit (authorization), Kaminari (pagination), PostgreSQL

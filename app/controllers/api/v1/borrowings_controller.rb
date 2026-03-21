@@ -58,7 +58,7 @@ module Api
       private
 
       def set_borrowing
-        @borrowing = Borrowing.find(params[:id])
+        @borrowing = Borrowing.includes(:member, :book).find(params[:id])
       end
 
       def borrowing_json(borrowing)
