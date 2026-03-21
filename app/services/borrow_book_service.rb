@@ -43,24 +43,28 @@ class BorrowBookService
     book = Book.find_by(id: @book_id)
     return Result.new(false, "Book not found", nil) unless book
 
-    # --- Guard: no active borrowing for this member + book pair -----------
-    # The partial unique index on (member_id, book_id) WHERE returned_at IS NULL
-    # enforces this at the DB level too, but we check here first to return a
-    # friendly message rather than a constraint violation.
-    if Borrowing.active.exists?(member_id: @member.id, book_id: book.id)
-      return Result.new(false, "You already have this book borrowed", nil)
-    end
-
-    # --- Guard: at least one copy must be available -----------------------
-    unless book.available_copies > 0
-      return Result.new(false, "Book is not available. 0 copies available", nil)
-    end
-
-    # --- Atomic write: create borrowing + decrement available_copies ------
-    # Both writes are wrapped in a transaction so a failure in either one
-    # rolls back the other, preventing inventory from going out of sync.
+    # --- Atomic write with pessimistic lock -------------------------------
+    # We acquire a row-level lock (SELECT … FOR UPDATE) on the book inside
+    # the transaction. This serialises concurrent borrows for the same book
+    # so the available_copies check and decrement cannot race.
+    #
+    # Defence-in-depth layers:
+    #   1. Pessimistic lock  – serialises concurrent requests at the DB row
+    #   2. Partial unique index (borrowings_active_unique) – prevents
+    #      duplicate active borrowings even if the app-level check is bypassed
+    #   3. CHECK constraint (available_copies >= 0) – last-resort guard
     borrowing = nil
     ActiveRecord::Base.transaction do
+      book = Book.lock.find(book.id)  # SELECT … FOR UPDATE
+
+      if Borrowing.active.exists?(member_id: @member.id, book_id: book.id)
+        return Result.new(false, "You already have this book borrowed", nil)
+      end
+
+      unless book.available_copies > 0
+        return Result.new(false, "Book is not available. 0 copies available", nil)
+      end
+
       borrowing = Borrowing.create!(
         member:      @member,
         book:        book,
@@ -72,8 +76,6 @@ class BorrowBookService
 
     Result.new(true, nil, borrowing)
   rescue ActiveRecord::RecordInvalid => e
-    # Catches validation errors raised inside the transaction (e.g. a race
-    # condition that slips past the application-level guard above).
     Result.new(false, e.message, nil)
   end
 end

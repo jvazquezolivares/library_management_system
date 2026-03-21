@@ -8,7 +8,8 @@ module Api
     #     "borrowed_at", "due_at", "returned_at", "overdue": true|false }
     class BorrowingsController < ApplicationController
       before_action :authenticate_user!
-      before_action :set_borrowing, only: %i[show return_book]
+      before_action :set_borrowing, only: %i[show]
+      before_action :set_borrowing_lightweight, only: %i[return_book]
 
       # GET /api/v1/borrowings
       # Librarians see all borrowings; Members see only their own (via policy_scope).
@@ -59,6 +60,11 @@ module Api
 
       def set_borrowing
         @borrowing = Borrowing.includes(:member, :book).find(params[:id])
+      end
+
+      # Lightweight find for actions where the service re-fetches with its own lock.
+      def set_borrowing_lightweight
+        @borrowing = Borrowing.find(params[:id])
       end
 
       def borrowing_json(borrowing)

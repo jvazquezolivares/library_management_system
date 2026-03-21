@@ -144,6 +144,19 @@ All endpoints are prefixed with `/api/v1`. Protected endpoints require a JWT tok
 | GET    | `/api/v1/dashboards/member`   | Yes  | Member    | Member's active borrowings         |
 | GET    | `/api/v1/dashboards/librarian`| Yes  | Librarian | System-wide stats and overdue info |
 
+## Concurrency & Race Condition Protection
+
+Borrowing and returning books involve reading and writing `available_copies` on the same book row. Without protection, concurrent requests can over-decrement or double-return. The app uses a defence-in-depth strategy:
+
+| Layer | Mechanism | Protects against |
+|-------|-----------|------------------|
+| 1. Pessimistic row lock | `SELECT … FOR UPDATE` on the book (and borrowing) row inside a transaction | Two requests reading stale `available_copies` and both decrementing |
+| 2. Partial unique index | `borrowings_active_unique` on `(member_id, book_id) WHERE returned_at IS NULL` | Same member borrowing the same book twice concurrently |
+| 3. CHECK constraint | `available_copies >= 0` on the books table | Inventory going negative if the lock is ever bypassed |
+| 4. Transaction wrapping | Borrowing creation + decrement (or return + increment) are atomic | Partial writes leaving data out of sync |
+
+The pessimistic lock is the primary guard. `BorrowBookService` locks the book row before checking availability and decrementing. `ReturnBookService` locks both the borrowing row (to prevent double-returns) and the book row (to safely increment). The DB constraints serve as a last-resort safety net.
+
 ## N+1 Query Detection (Bullet)
 
 The [bullet](https://github.com/flyerhzm/bullet) gem is configured to catch N+1 queries automatically.

@@ -14,7 +14,8 @@
 #   1. The Borrowing must exist.
 #   2. The Borrowing must not have already been returned (returned_at must be nil).
 #   3. Setting returned_at and incrementing available_copies are wrapped in a
-#      single transaction so the two writes are always atomic.
+#      single transaction with pessimistic locking so the two writes are atomic
+#      and safe under concurrent access.
 #
 # Example:
 #   result = ReturnBookService.call(params[:id])
@@ -34,27 +35,27 @@ class ReturnBookService
 
   def call
     # --- Guard: borrowing must exist --------------------------------------
-    borrowing = Borrowing.includes(:member, :book).find_by(id: @borrowing_id)
+    borrowing = Borrowing.find_by(id: @borrowing_id)
     return Result.new(false, "Borrowing not found", nil) unless borrowing
 
-    # --- Guard: borrowing must still be active ----------------------------
-    # A nil returned_at means the book is still out on loan.
-    # If returned_at is already set the book has been returned previously.
-    unless borrowing.returned_at.nil?
-      return Result.new(false, "This book has already been returned", nil)
-    end
-
-    # --- Atomic write: set returned_at + increment available_copies -------
-    # Both writes are wrapped in a transaction so a failure in either one
-    # rolls back the other, keeping the borrowing record and inventory in sync.
+    # --- Atomic write with pessimistic lock -------------------------------
+    # Lock both the borrowing and book rows to serialise concurrent returns.
+    # The returned_at check MUST be inside the lock to prevent two threads
+    # from both seeing nil and proceeding.
     ActiveRecord::Base.transaction do
+      borrowing.lock!  # SELECT … FOR UPDATE on the borrowing row
+
+      unless borrowing.returned_at.nil?
+        return Result.new(false, "This book has already been returned", nil)
+      end
+
+      book = Book.lock.find(borrowing.book_id)  # lock the book row too
       borrowing.update!(returned_at: Time.current)
-      borrowing.book.increment!(:available_copies)
+      book.increment!(:available_copies)
     end
 
     Result.new(true, nil, borrowing)
   rescue ActiveRecord::RecordInvalid => e
-    # Catches unexpected validation errors raised inside the transaction.
     Result.new(false, e.message, nil)
   end
 end

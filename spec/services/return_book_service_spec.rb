@@ -60,5 +60,22 @@ RSpec.describe ReturnBookService do
         expect(result.error).to eq("Borrowing not found")
       end
     end
+
+    context "concurrent return of the same borrowing" do
+      let(:borrowing) { create(:borrowing) }
+
+      it "processes exactly one return and increments available_copies once" do
+        original_copies = borrowing.book.available_copies
+
+        threads = 3.times.map do
+          Thread.new { ReturnBookService.call(borrowing.id) }
+        end
+        results = threads.map(&:value)
+
+        successes = results.count(&:success?)
+        expect(successes).to eq(1)
+        expect(borrowing.book.reload.available_copies).to eq(original_copies + 1)
+      end
+    end
   end
 end

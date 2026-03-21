@@ -1,4 +1,5 @@
 require 'rails_helper'
+require 'concurrent'
 
 RSpec.describe BorrowBookService do
   let(:member) { create(:user, :member) }
@@ -95,6 +96,36 @@ RSpec.describe BorrowBookService do
         expect(first_result.success?).to be true
         expect(second_result.success?).to be false
         expect(second_result.error).to eq("Book is not available. 0 copies available")
+      end
+
+      it "never decrements available_copies below zero under concurrent access" do
+        members = Array.new(5) { create(:user, :member) }
+        threads = members.map do |m|
+          Thread.new { BorrowBookService.call(m, last_copy_book.id) }
+        end
+        results = threads.map(&:value)
+
+        successes = results.count(&:success?)
+        expect(successes).to eq(1)
+        expect(last_copy_book.reload.available_copies).to eq(0)
+      end
+    end
+
+    context "concurrent duplicate borrow by the same member" do
+      it "creates exactly one borrowing even when called concurrently" do
+        barrier = Concurrent::CyclicBarrier.new(2) rescue nil
+
+        threads = 2.times.map do
+          Thread.new do
+            barrier&.wait
+            BorrowBookService.call(member, book.id)
+          end
+        end
+        results = threads.map(&:value)
+
+        successes = results.count(&:success?)
+        expect(successes).to eq(1)
+        expect(Borrowing.active.where(member_id: member.id, book_id: book.id).count).to eq(1)
       end
     end
   end
