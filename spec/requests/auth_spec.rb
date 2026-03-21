@@ -104,7 +104,6 @@ RSpec.describe "Auth", type: :request do
         delete "/api/v1/auth/sign_out",
                headers: auth_headers.merge(json_headers)
 
-        puts response.body
         expect(response).to have_http_status(:no_content)
       end
     end
