@@ -45,7 +45,7 @@ books_data = [
   { title: "The Hitchhiker's Guide to the Galaxy", author: "Douglas Adams", genre: "Sci-Fi",       isbn: "9780345391803", total_copies: 4 },
   { title: "Neuromancer",                   author: "William Gibson",       genre: "Sci-Fi",        isbn: "9780441569595", total_copies: 2 },
   { title: "Foundation",                    author: "Isaac Asimov",         genre: "Sci-Fi",        isbn: "9780553293357", total_copies: 3 },
-  { title: "The Handmaid's Tale",           author: "Margaret Atwood",      genre: "Dystopian",     isbn: "9780385490818", total_copies: 3 },
+  { title: "The Handmaid's Tale",           author: "Margaret Atwood",      genre: "Dystopian",     isbn: "9780385490818", total_copies: 3 }
 ]
 
 books = books_data.map do |attrs|

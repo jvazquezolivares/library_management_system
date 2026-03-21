@@ -9,7 +9,7 @@ module Api
     class RegistrationsController < Devise::RegistrationsController
       respond_to :json
 
-      before_action :configure_sign_up_params, only: [:create]
+      before_action :configure_sign_up_params, only: [ :create ]
 
       # POST /api/v1/auth/sign_up
       # Creates a new User and returns a JWT token.
@@ -45,7 +45,7 @@ module Api
       private
 
       def configure_sign_up_params
-        devise_parameter_sanitizer.permit(:sign_up, keys: [:user_type])
+        devise_parameter_sanitizer.permit(:sign_up, keys: [ :user_type ])
       end
     end
   end

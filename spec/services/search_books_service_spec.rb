@@ -4,7 +4,7 @@ RSpec.describe SearchBooksService do
   describe ".call" do
     let!(:ruby_book)   { create(:book, title: "Ruby Programming", author: "Matz",        genre: "Technology") }
     let!(:rails_book)  { create(:book, title: "Rails in Action",  author: "Ryan Bigg",   genre: "Technology") }
-    let!(:fiction_book){ create(:book, title: "Great Expectations", author: "Dickens",   genre: "Classic Fiction") }
+    let!(:fiction_book) { create(:book, title: "Great Expectations", author: "Dickens",   genre: "Classic Fiction") }
 
     context "when query is blank" do
       it "returns all books when query is nil" do
