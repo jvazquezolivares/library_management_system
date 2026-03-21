@@ -40,11 +40,13 @@ export default function LoginPage() {
       const data = err.response?.data;
 
       if (status === 401) {
-        setGeneralError(data?.error || 'Invalid email or password');
+        setGeneralError('Invalid email or password. Please try again.');
       } else if (status === 422 && data?.errors) {
         setErrors(data.errors);
+      } else if (!err.response) {
+        setGeneralError('Unable to connect to the server. Please check your internet connection.');
       } else {
-        setGeneralError('Something went wrong. Please try again.');
+        setGeneralError(data?.error || `Sign in failed (${status}). Please try again.`);
       }
     } finally {
       setLoading(false);

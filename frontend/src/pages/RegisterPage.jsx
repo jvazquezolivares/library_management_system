@@ -41,9 +41,30 @@ export default function RegisterPage() {
       const data = err.response?.data;
 
       if (status === 422 && data?.errors) {
-        setErrors(data.errors);
+        // Devise returns errors as { field: ["msg", ...] }
+        const fieldErrors = {};
+        const generalMessages = [];
+
+        for (const [field, messages] of Object.entries(data.errors)) {
+          if (['email', 'password', 'user_type'].includes(field)) {
+            fieldErrors[field] = messages;
+          } else {
+            generalMessages.push(...messages);
+          }
+        }
+
+        setErrors(fieldErrors);
+        if (generalMessages.length > 0) {
+          setGeneralError(generalMessages.join('. '));
+        }
+      } else if (status === 401) {
+        setGeneralError(data?.error || 'Authentication failed. Please check your credentials.');
+      } else if (status === 409) {
+        setGeneralError('An account with this email already exists.');
+      } else if (!err.response) {
+        setGeneralError('Unable to connect to the server. Please check your internet connection.');
       } else {
-        setGeneralError(data?.error || 'Something went wrong. Please try again.');
+        setGeneralError(data?.error || `Registration failed (${status}). Please try again.`);
       }
     } finally {
       setLoading(false);
