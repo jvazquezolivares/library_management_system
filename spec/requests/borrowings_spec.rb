@@ -145,7 +145,7 @@ RSpec.describe "Borrowings", type: :request do
         get "/api/v1/borrowings", headers: auth_headers
 
         expect(response).to have_http_status(:ok)
-        expect(json.length).to eq(2)
+        expect(json["borrowings"].length).to eq(2)
       end
     end
 
@@ -160,8 +160,8 @@ RSpec.describe "Borrowings", type: :request do
         get "/api/v1/borrowings", headers: auth_headers
 
         expect(response).to have_http_status(:ok)
-        expect(json.length).to eq(1)
-        expect(json.first["id"]).to eq(own_borrowing.id)
+        expect(json["borrowings"].length).to eq(1)
+        expect(json["borrowings"].first["id"]).to eq(own_borrowing.id)
       end
     end
 

@@ -7,7 +7,7 @@ module Api
       # GET /api/v1/borrowings
       def index
         borrowings = policy_scope(Borrowing).includes(:member, :book)
-        render json: borrowings.map { |b| borrowing_json(b) }
+        render json: { borrowings: borrowings.map { |b| borrowing_json(b) } }
       end
 
       # GET /api/v1/borrowings/:id
