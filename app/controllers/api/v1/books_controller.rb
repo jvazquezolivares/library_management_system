@@ -47,7 +47,8 @@ module Api
           genre:            book_params[:genre],
           isbn:             book_params[:isbn],
           total_copies:     book_params[:total_copies],
-          available_copies: book_params[:total_copies]
+          available_copies: book_params[:total_copies],
+          image_url:        book_params[:image_url]
         )
         render json: book_json(book), status: :created
       end
@@ -80,7 +81,7 @@ module Api
       end
 
       def book_params
-        params.require(:book).permit(:title, :author, :genre, :isbn, :total_copies, :available_copies)
+        params.require(:book).permit(:title, :author, :genre, :isbn, :total_copies, :available_copies, :image_url)
       end
 
       def book_json(book)
@@ -92,7 +93,8 @@ module Api
           isbn:             book.isbn,
           total_copies:     book.total_copies,
           available_copies: book.available_copies,
-          cover_url:        "https://covers.openlibrary.org/b/isbn/#{book.isbn}-M.jpg",
+          image_url:        book.image_url,
+          cover_url:        book.image_url.presence || "https://covers.openlibrary.org/b/isbn/#{book.isbn}-M.jpg",
           created_at:       book.created_at,
           updated_at:       book.updated_at
         }

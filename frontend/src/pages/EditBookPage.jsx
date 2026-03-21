@@ -22,6 +22,7 @@ export default function EditBookPage() {
     genre: '',
     isbn: '',
     total_copies: 1,
+    image_url: '',
   });
 
   useEffect(() => {
@@ -35,6 +36,7 @@ export default function EditBookPage() {
           genre: b.genre,
           isbn: b.isbn,
           total_copies: b.total_copies,
+          image_url: b.image_url || '',
         });
       } catch {
         setFetchError('Failed to load book.');
@@ -149,6 +151,28 @@ export default function EditBookPage() {
                 {errors.total_copies && (
                   <p id="total_copies-error" className="text-sm text-destructive">
                     {Array.isArray(errors.total_copies) ? errors.total_copies.join(', ') : errors.total_copies}
+                  </p>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="image_url">Image URL</Label>
+                <Input
+                  id="image_url"
+                  name="image_url"
+                  type="url"
+                  placeholder="https://example.com/cover.jpg"
+                  value={form.image_url}
+                  onChange={handleChange}
+                  aria-invalid={!!errors.image_url}
+                  aria-describedby={errors.image_url ? 'image_url-error' : undefined}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Optional. Leave blank to use the default cover from OpenLibrary.
+                </p>
+                {errors.image_url && (
+                  <p id="image_url-error" className="text-sm text-destructive">
+                    {Array.isArray(errors.image_url) ? errors.image_url.join(', ') : errors.image_url}
                   </p>
                 )}
               </div>

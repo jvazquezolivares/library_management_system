@@ -9,6 +9,7 @@ import RegisterPage from '@/pages/RegisterPage';
 import BooksPage from '@/pages/BooksPage';
 import BookDetailPage from '@/pages/BookDetailPage';
 import EditBookPage from '@/pages/EditBookPage';
+import CreateBookPage from '@/pages/CreateBookPage';
 import MemberDashboardPage from '@/pages/MemberDashboardPage';
 import LibrarianDashboardPage from '@/pages/LibrarianDashboardPage';
 
@@ -37,6 +38,7 @@ function App() {
               {/* Librarian only */}
               <Route element={<RequireRole role="librarian" />}>
                 <Route path="/dashboard/librarian" element={<LibrarianDashboardPage />} />
+                <Route path="/books/new" element={<CreateBookPage />} />
                 <Route path="/books/:id/edit" element={<EditBookPage />} />
               </Route>
             </Route>

@@ -59,7 +59,7 @@ export default function BookDetailPage() {
     fetchBook();
   }, [id]);
 
-  const coverUrl = book ? `https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg` : '';
+  const coverUrl = book ? (book.cover_url || `https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg`) : '';
 
   function handleImageError(e) {
     e.target.style.display = 'none';

@@ -1,11 +1,15 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '@/context/AuthContext';
 import api from '@/api/axios';
 import BookCard from '@/components/BookCard';
 import SearchBar from '@/components/SearchBar';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, Plus } from 'lucide-react';
 
 export default function BooksPage() {
+  const { currentUser } = useAuth();
+  const isLibrarian = currentUser?.user_type === 'librarian';
   const [books, setBooks] = useState([]);
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -50,7 +54,17 @@ export default function BooksPage() {
     <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="mb-6 space-y-4">
-          <h1 className="text-2xl font-bold">Books</h1>
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold">Books</h1>
+            {isLibrarian && (
+              <Button asChild>
+                <Link to="/books/new" className="inline-flex items-center">
+                  <Plus className="size-4 mr-2" />
+                  New Book
+                </Link>
+              </Button>
+            )}
+          </div>
           <SearchBar onChange={handleSearchChange} />
         </div>
 

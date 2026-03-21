@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { BookOpen } from 'lucide-react';
 
 export default function BookCard({ book }) {
-  const coverUrl = `https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg`;
+  const coverUrl = book.cover_url || `https://covers.openlibrary.org/b/isbn/${book.isbn}-M.jpg`;
 
   function handleImageError(e) {
     e.target.style.display = 'none';
