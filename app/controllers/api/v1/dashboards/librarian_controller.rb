@@ -1,6 +1,13 @@
 module Api
   module V1
     module Dashboards
+      # Librarian dashboard — system-wide stats and overdue member info.
+      #
+      # GET /api/v1/dashboards/librarian
+      #   Auth:     Required (Librarian only)
+      #   Success:  200 { "total_books": N, "total_borrowed": N, "books_due_today": N,
+      #                    "overdue_members": [{ "id", "email", "overdue_count" }] }
+      #   Failure:  401 (unauthenticated) | 403 (member)
       class LibrarianController < ApplicationController
         before_action :authenticate_user!
 

@@ -1,5 +1,16 @@
 module Api
   module V1
+    # Handles user login/logout via Devise + JWT.
+    #
+    # POST /api/v1/auth/sign_in
+    #   Request:  { "user": { "email": "...", "password": "..." } }
+    #   Success:  200 { "token": "eyJ...", "user": { "id": 1, "email": "...", "user_type": "member" } }
+    #   Failure:  401 { "error": "Invalid email or password" }
+    #
+    # DELETE /api/v1/auth/sign_out
+    #   Headers:  Authorization: Bearer <token>
+    #   Success:  204 (no content)
+    #   Failure:  401 { "error": "You need to sign in or sign up before continuing" }
     class SessionsController < Devise::SessionsController
       respond_to :json
 

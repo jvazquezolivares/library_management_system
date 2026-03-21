@@ -1,14 +1,20 @@
 module Api
   module V1
+    # Handles user registration via Devise.
+    #
+    # POST /api/v1/auth/sign_up
+    #   Request:  { "user": { "email": "...", "password": "...", "user_type": "member"|"librarian" } }
+    #   Success:  201 { "token": "eyJ...", "user": { "id": 1, "email": "...", "user_type": "member" } }
+    #   Failure:  422 { "errors": { "email": ["is invalid"], ... } }
     class RegistrationsController < Devise::RegistrationsController
       respond_to :json
 
       before_action :configure_sign_up_params, only: [:create]
 
-      # Override create to avoid the session write that Devise does after sign_up.
-      # Rails API mode has no session store, so calling sign_in (which Devise does
-      # in the default create action) raises DisabledSessionError.
-      # We build the resource, skip sign_in, and generate the JWT ourselves.
+      # POST /api/v1/auth/sign_up
+      # Creates a new User and returns a JWT token.
+      # Overrides Devise's default create to skip session-based sign_in
+      # (Rails API mode has no session store) and manually encode the JWT.
       def create
         build_resource(sign_up_params)
 

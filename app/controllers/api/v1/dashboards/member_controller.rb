@@ -1,6 +1,13 @@
 module Api
   module V1
     module Dashboards
+      # Member dashboard — shows the authenticated member's active borrowings.
+      #
+      # GET /api/v1/dashboards/member
+      #   Auth:     Required (Member only)
+      #   Success:  200 { "active_borrowings": [{ "id", "book": { "title", "author" },
+      #                    "borrowed_at", "due_at", "overdue": true|false }] }
+      #   Failure:  401 (unauthenticated) | 403 (librarian)
       class MemberController < ApplicationController
         before_action :authenticate_user!
 

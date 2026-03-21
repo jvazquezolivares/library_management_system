@@ -1,22 +1,35 @@
 module Api
   module V1
+    # Manages borrowing lifecycle. Members can borrow books; Librarians can return them.
+    # Index/show are available to any authenticated user (scoped by BorrowingPolicy).
+    #
+    # Response shape for a single borrowing:
+    #   { "id", "member": { "id", "email" }, "book": { "id", "title", "author" },
+    #     "borrowed_at", "due_at", "returned_at", "overdue": true|false }
     class BorrowingsController < ApplicationController
       before_action :authenticate_user!
       before_action :set_borrowing, only: %i[show return_book]
 
       # GET /api/v1/borrowings
+      # Librarians see all borrowings; Members see only their own (via policy_scope).
+      # Response: { "borrowings": [...] }
       def index
         borrowings = policy_scope(Borrowing).includes(:member, :book)
         render json: { borrowings: borrowings.map { |b| borrowing_json(b) } }
       end
 
       # GET /api/v1/borrowings/:id
+      # Success: 200 { borrowing }
+      # Failure: 403 (member accessing another member's record) | 404
       def show
         authorize @borrowing
         render json: borrowing_json(@borrowing)
       end
 
       # POST /api/v1/borrowings
+      # Request:  { "book_id": 1 }
+      # Success:  201 { borrowing } — due_at is 14 days from now, available_copies decremented
+      # Failure:  403 (librarian) | 404 (book not found) | 422 (unavailable / already borrowed)
       def create
         authorize Borrowing
         result = BorrowBookService.call(current_user, params[:book_id])
@@ -29,6 +42,8 @@ module Api
       end
 
       # PATCH /api/v1/borrowings/:id/return
+      # Success:  200 { borrowing } — returned_at set, available_copies incremented
+      # Failure:  403 (member) | 404 | 422 (already returned)
       def return_book
         authorize @borrowing, :return?
         result = ReturnBookService.call(@borrowing.id)
