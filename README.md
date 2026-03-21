@@ -2,6 +2,32 @@
 
 A full-stack library management application with a Rails 8.1 API backend and React frontend. Librarians manage inventory and process returns. Members borrow books and track their loans.
 
+## Screenshots
+
+### Login & Registration
+
+| Login | Register |
+|-------|----------|
+| ![Login](docs/screenshots/login.png) | ![Register](docs/screenshots/register.png) |
+
+### Books Catalog & Search
+
+| Browse Books | Search |
+|-------------|--------|
+| ![Books Catalog](docs/screenshots/books-catalog.png) | ![Search](docs/screenshots/search.png) |
+
+### Book Detail & Borrowing
+
+| Book Detail | Borrow Confirmation |
+|-------------|---------------------|
+| ![Book Detail](docs/screenshots/book-detail.png) | ![Borrow Success](docs/screenshots/borrow-success.png) |
+
+### Dashboards
+
+| Member Borrowings | Librarian Dashboard |
+|-------------------|---------------------|
+| ![My Borrowings](docs/screenshots/my-borrowings.png) | ![Librarian Dashboard](docs/screenshots/librarian-dashboard.png) |
+
 ## Prerequisites
 
 - Ruby 3.3+
